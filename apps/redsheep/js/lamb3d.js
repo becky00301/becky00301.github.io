@@ -183,8 +183,9 @@ export async function createPreview(container) {
     camera.aspect = w / h;
     // the biggest candle fills ~72% of the height and never overflows the width
     const viewH = Math.max(height * MAX / .72, (BOX.w * MAX / .8) / camera.aspect);
-    camera.position.set(0, viewH * .44, viewH / 2 / Math.tan(15 * Math.PI / 180));
-    camera.lookAt(0, viewH * .44, 0);
+    // feet sit 15% above the bottom of the dark stage, not on its edge
+    camera.position.set(0, viewH * .35, viewH / 2 / Math.tan(15 * Math.PI / 180));
+    camera.lookAt(0, viewH * .35, 0);
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(container);
