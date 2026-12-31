@@ -752,7 +752,7 @@ addEventListener('keydown', e => {
 function note(msg){ const n = $('note'); n.textContent = msg; n.hidden = false; }
 
 // ---- shared candles: Firebase (GitHub Pages build) ----
-const FB = null;
+const FB = {"apiKey":"AIzaSyAMXnwS9-Xug4HeKVXwE06OpC_7Q_ecx6o","authDomain":"savvy-mote-474315-v2.firebaseapp.com","projectId":"savvy-mote-474315-v2","storageBucket":"savvy-mote-474315-v2.firebasestorage.app","messagingSenderId":"885265040665","appId":"1:885265040665:web:bcc8e826979644bf78b188"};
 const SAMPLES = [
   {id:'sample-1', name:'구름양', p:'half', c:'#fe9f3e', len:0.15, size:.55, lw:.56, px:.5, pos:.5, at:1, wish:'2027년에는 가족들 모두 아프지 않고 건강하게 지냈으면 좋겠어요. 엄마 아빠랑 여행도 꼭 한 번 가기!'},
   {id:'sample-2', name:'취준생 민트', p:'flower', c:'#d9051c', len:1, size:.36, lw:.56, px:.5, pos:.5, at:2, wish:'취업 성공해서 첫 월급으로 부모님께 선물 사드리기 🎁'},
@@ -779,6 +779,7 @@ const loadScript = src => new Promise((ok, no) => { const s = document.createEle
     col.onSnapshot(snap => {
       candles.clear();
       snap.forEach(s => { const v = s.data(); if (v && v.wish) candles.set(s.id, clean(v)); });
+      if (!candles.size) SAMPLES.forEach(v => candles.set(v.id, clean(v)));   // examples until the first real candle
       refresh();
     }, () => { if (!candles.size) { SAMPLES.forEach(v => candles.set(v.id, clean(v))); refresh(); } note(T[lang].offline); });
   } catch(e) {
