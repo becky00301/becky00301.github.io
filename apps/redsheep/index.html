@@ -265,20 +265,26 @@ const PV = {cx: 194.5, feet: 326, m: 1};     // lamb preview anchor in the build
 function fit(){
   const k = Math.min(innerWidth/402, innerHeight/874); app.style.setProperty('--k', k);
   // builder: side by side when the screen has room for the lamb and the panel next to each other
-  const W = innerWidth / k, wide = W >= 760, cv = $('bCv'), sb = $('bScroll'), st = $('s-build');
+  const W = innerWidth / k, wide = W >= 680, cv = $('bCv'), sb = $('bScroll'), st = $('s-build');
   if (!cv) return;
   st.classList.toggle('wide', wide);
-  const half = W / 2, left = wide ? -W/2 + 201 : 0;   // canvas x of the screen's left edge
+  const left = -W/2 + 201;                              // canvas x of the screen's left edge
+  const panel = cv.querySelector('.panel'), wp = $('wform');
   if (wide) {
-    const lc = left + half/2;                          // centre of the left column
+    // lamb column and panel sit side by side as one centred group, no big gaps
+    const P = Math.round(Math.min(560, Math.max(402, W*.4))), L = Math.max(280, Math.min(W - P, 680)), x0 = left + (W - L - P)/2, lc = x0 + L/2;
     cv.querySelector('.ttl').style.left = (lc - 44) + 'px';
     cv.querySelectorAll('.step').forEach(s => s.style.cssText = `left:${lc - 150}px;right:auto;width:300px`);
-    $('backW').style.left = (left + 24) + 'px';
-    Object.assign(sb.style, {left: (left + half + Math.max(0, (half - 402)/2)) + 'px', right: 'auto', width: '402px', top: '0px'});
-    Object.assign(PV, {cx: lc - 6.5, feet: 437 + 130, m: 1.45});
+    $('backW').style.left = (x0 + 14) + 'px';
+    Object.assign(sb.style, {left: (x0 + L) + 'px', right: 'auto', width: P + 'px', top: '0px'});
+    [panel, wp].forEach(p => { p.style.width = (P - 53) + 'px'; p.style.marginLeft = '26.5px'; });
+    Object.assign(PV, {cx: lc - 6.5, feet: 437 + 130, m: Math.min(1.7, L / 230)});
   } else {
-    cv.querySelector('.ttl').style.left = ''; cv.querySelectorAll('.step').forEach(s => s.style.cssText = ''); $('backW').style.left = '14px';
-    Object.assign(sb.style, {left: '', right: '', width: '', top: ''});
+    // the panel fills the screen width (side margins 26.5), up to 520 wide
+    const pw = Math.min(W - 53, 520);
+    cv.querySelector('.ttl').style.left = ''; cv.querySelectorAll('.step').forEach(s => s.style.cssText = ''); $('backW').style.left = (left + 14) + 'px';
+    Object.assign(sb.style, {left: left + 'px', right: 'auto', width: W + 'px', top: ''});
+    [panel, wp].forEach(p => { p.style.width = pw + 'px'; p.style.marginLeft = ((W - pw)/2) + 'px'; });
     Object.assign(PV, {cx: 194.5, feet: 326, m: 1});
   }
   if (typeof sync === 'function' && window.__ready) sync();
