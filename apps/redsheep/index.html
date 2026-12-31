@@ -145,7 +145,7 @@ button,input,textarea{font:inherit;color:inherit}
 #prev3d{position:absolute;display:block;cursor:grab;touch-action:pan-y;z-index:2}
 #prev3d:active{cursor:grabbing}
 #view3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-#s-detail.g3 #dRow .lamb svg,#s-detail.g3 #fence{opacity:0}
+#s-detail.g3 #dRow .lamb svg{opacity:0}
 #bScroll{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
 #bScroll::-webkit-scrollbar{width:6px}
 #bScroll::-webkit-scrollbar-track{background:transparent;margin:12px 0}
@@ -223,10 +223,8 @@ button,input,textarea{font:inherit;color:inherit}
 
 <!-- 12: everyone's lambs -->
 <style>
-#fence{position:absolute;left:222px;top:359.5px;pointer-events:none}
 #makeB{height:50px;padding:0 22px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:16px;letter-spacing:-.48px;cursor:pointer;transition:background .2s}
 #makeB:hover{background:rgba(255,255,255,.28)}
-#fence svg{display:block}
 #dRow .lamb{transition:opacity .4s}
 .wbox{position:absolute;left:26.5px;top:537px;width:349px;display:flex;flex-direction:column;gap:8px}
 #dWish{height:157px;overflow:auto;border-radius:12px;background:rgba(255,255,255,.2);padding:12px;font-size:16px;line-height:1.7;letter-spacing:-.48px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -242,7 +240,6 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="cv"><div class="dust" data-set="base3"></div>
 <div class="ttl" data-c="#fff"></div>
 <button class="iconbtn" id="backB" aria-label="뒤로" style="left:14px;top:78px"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiB2aWV3Qm94PSIwIDAgMzcgMzciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSA1MiI+CjxwYXRoIGlkPSJWZWN0b3IgOSIgZD0iTTIyLjI2MzIgMTAuOTczN0wxNC43MzY4IDE4LjVMMjIuMjYzMiAyNi4wMjYzIiBzdHJva2Utd2lkdGg9IjEuMzY4NDIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ3aGl0ZSIvPgo8L2c+Cjwvc3ZnPgo=" alt="" width="37" height="37"></button>
-<div id="fence"><svg width="132" height="49.5" viewBox="0 0 88 33" fill="none" aria-label="2026"><path d="M0 8.4375C0.1875 5.90625 1.23438 3.79688 3.14062 2.10938C4.67188 0.828125 6.40625 0.125 8.34375 0V3C7.3125 3 6.26562 3.42188 5.20312 4.26562C3.92188 5.35938 3.125 6.9375 2.8125 9L0 8.4375ZM0.890625 32.8125V29.7188H19.8281V32.8125H0.890625ZM0.890625 27.6094C0.890625 23.6719 3.5625 20.2812 8.90625 17.4375C9.21875 17.2812 9.64062 17.0625 10.1719 16.7812C10.7656 16.4688 11.1562 16.2656 11.3438 16.1719C13.5938 14.9219 15.0781 13.8594 15.7969 12.9844C16.6719 11.9219 17.1094 10.7656 17.1094 9.51562C17.1094 5.70312 15.4062 3.5625 12 3.09375C11.5312 3.03125 11.0625 3 10.5938 3V0C15.1562 0 18.125 1.78125 19.5 5.34375C19.9688 6.625 20.2031 8.01562 20.2031 9.51562C20.1406 12.2969 18.9531 14.5625 16.6406 16.3125C16.0781 16.75 15.4375 17.1719 14.7188 17.5781C14.3438 17.7969 13.6875 18.1406 12.75 18.6094C9.59375 20.2344 7.4375 21.6719 6.28125 22.9219C5 24.3594 4.34375 25.9219 4.3125 27.6094H0.890625ZM30.9037 32.8125C29.9037 32.7812 28.9506 32.5469 28.0444 32.1094C24.1694 30.1406 22.2319 24.875 22.2319 16.3125C22.2319 11.7188 22.8725 8.03125 24.1537 5.25C25.7162 1.90625 27.9819 0.171875 30.9506 0.046875V3.09375C30.1069 3.1875 29.2631 3.67188 28.4194 4.54688C26.4819 6.70312 25.4819 10.0625 25.4194 14.625V16.9219C25.4194 21.0156 26.0287 24.25 27.2475 26.625C28.2787 28.5938 29.4975 29.6406 30.9037 29.7656V32.8125ZM33.7162 32.8125V29.7656C34.0287 29.7031 34.3256 29.625 34.6069 29.5312C37.7006 28.2812 39.2475 24.0781 39.2475 16.9219V14.625C39.2475 11.3125 38.6381 8.54688 37.4194 6.32812C36.3256 4.29688 35.0756 3.21875 33.6694 3.09375V0.046875C34.8569 0.109375 35.9819 0.453125 37.0444 1.07812C40.6069 3.32812 42.3881 8.40625 42.3881 16.3125C42.3881 21.125 41.7319 24.9375 40.4194 27.75C38.8881 31.0312 36.6537 32.7188 33.7162 32.8125ZM44.4637 8.4375C44.6512 5.90625 45.6981 3.79688 47.6044 2.10938C49.1356 0.828125 50.87 0.125 52.8075 0V3C51.7762 3 50.7294 3.42188 49.6669 4.26562C48.3856 5.35938 47.5887 6.9375 47.2762 9L44.4637 8.4375ZM45.3544 32.8125V29.7188H64.2919V32.8125H45.3544ZM45.3544 27.6094C45.3544 23.6719 48.0262 20.2812 53.37 17.4375C53.6825 17.2812 54.1044 17.0625 54.6356 16.7812C55.2294 16.4688 55.62 16.2656 55.8075 16.1719C58.0575 14.9219 59.5419 13.8594 60.2606 12.9844C61.1356 11.9219 61.5731 10.7656 61.5731 9.51562C61.5731 5.70312 59.87 3.5625 56.4637 3.09375C55.995 3.03125 55.5262 3 55.0575 3V0C59.62 0 62.5887 1.78125 63.9637 5.34375C64.4325 6.625 64.6669 8.01562 64.6669 9.51562C64.6044 12.2969 63.4169 14.5625 61.1044 16.3125C60.5419 16.75 59.9012 17.1719 59.1825 17.5781C58.8075 17.7969 58.1512 18.1406 57.2137 18.6094C54.0575 20.2344 51.9012 21.6719 50.745 22.9219C49.4637 24.3594 48.8075 25.9219 48.7762 27.6094H45.3544ZM76.3519 32.8594C74.5706 32.7969 73.0081 32.3438 71.6644 31.5C68.3519 29.3438 66.6956 24.2812 66.6956 16.3125C66.6956 14 66.9144 11.8438 67.3519 9.84375C68.6331 3.6875 71.6331 0.4375 76.3519 0.09375V3.09375C76.2581 3.09375 76.1488 3.10938 76.0238 3.14062C71.8988 4.01562 69.8363 8.45312 69.8363 16.4531C69.9925 16.2031 70.1644 15.9375 70.3519 15.6562C71.6956 13.8125 73.6956 12.8906 76.3519 12.8906V15.8906C75.1019 15.9531 73.9925 16.3281 73.0238 17.0156C71.305 18.2969 70.4456 20.2656 70.4456 22.9219C70.4456 23.8281 70.6331 24.7812 71.0081 25.7812C72.0394 28.4375 73.8206 29.7969 76.3519 29.8594V32.8594ZM78.93 32.8594V29.8594C80.3988 29.7969 81.68 29.2031 82.7738 28.0781C84.1488 26.6406 84.8363 24.9219 84.8363 22.9219C84.8363 21.2344 84.4456 19.7656 83.6644 18.5156C82.5394 16.7969 80.9613 15.8906 78.93 15.7969V12.8906C81.0863 12.8906 82.9144 13.4844 84.4144 14.6719C86.7269 16.5156 87.8831 19.25 87.8831 22.875C87.8831 25.4375 87.1175 27.6719 85.5863 29.5781C83.8363 31.7344 81.6175 32.8281 78.93 32.8594ZM84.1331 6.65625C84.0081 6.375 83.8675 6.09375 83.7113 5.8125C82.5863 3.96875 80.9769 3.04688 78.8831 3.04688V0.046875C79.8519 0.046875 80.8206 0.21875 81.7894 0.5625C84.0081 1.375 85.6331 2.84375 86.6644 4.96875L84.1331 6.65625Z" fill="white" fill-opacity="0.45"/></svg></div>
 <div id="dRow"></div>
 <div class="wbox"><h2 id="dHead">2027 기원글</h2><div id="dWish"></div></div>
 <div class="arws"><button id="prevB" aria-label="이전"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjU0IiBoZWlnaHQ9IjUwIiB2aWV3Qm94PSIwIDAgNTQgNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSA1MCI+CjxyZWN0IHdpZHRoPSI1NCIgaGVpZ2h0PSI1MCIgcng9IjI1IiBmaWxsPSJ3aGl0ZSIgZmlsbC1vcGFjaXR5PSIwLjIiLz4KPHBhdGggaWQ9IlZlY3RvciA5IiBkPSJNMjMuNSAxOEwzMC41IDI1TDIzLjUgMzIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IndoaXRlIi8+CjwvZz4KPC9zdmc+Cg==" alt="" width="54" height="50"></button><button id="makeB" type="button"><span>나도 양초 만들기</span></button><button id="nextB" aria-label="다음"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjU0IiBoZWlnaHQ9IjUwIiB2aWV3Qm94PSIwIDAgNTQgNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSA1MCI+CjxyZWN0IHdpZHRoPSI1NCIgaGVpZ2h0PSI1MCIgcng9IjI1IiBmaWxsPSJ3aGl0ZSIgZmlsbC1vcGFjaXR5PSIwLjIiLz4KPHBhdGggaWQ9IlZlY3RvciA5IiBkPSJNMjMuNSAxOEwzMC41IDI1TDIzLjUgMzIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IndoaXRlIi8+CjwvZz4KPC9zdmc+Cg==" alt="" width="54" height="50"></button></div>
@@ -473,13 +470,6 @@ function buildView3D(){
   const geo = new T3.ExtrudeGeometry(lambShapes(T3), {depth: 14, bevelEnabled: true, bevelThickness: 4, bevelSize: 2.4, bevelSegments: 4, curveSegments: 20});
   geo.translate(-59.5, -46.5, -7);            // pivot = svg (59.5, 108.5), the point the flat lamb turns around
   const flameTex = new T3.TextureLoader().load(A.flame), texCache = new Map(), pool = new Map();
-  // the "2026" fence, extruded, sitting a little behind the lambs' plane
-  const fenceEl = $('fence'), FZ = -24;
-  const fgeo = new T3.ExtrudeGeometry(pathShapes(T3, fenceEl.querySelector('path').getAttribute('d'), 33), {depth: 7, bevelEnabled: true, bevelThickness: 1.2, bevelSize: .5, bevelSegments: 3, curveSegments: 16});
-  fgeo.translate(-44, -16.5, -3.5);
-  const fmat = new T3.MeshStandardMaterial({color: 0xffffff, roughness: .35, metalness: 0, transparent: true, opacity: .8, emissive: 0x2a1e1a});
-  const fence = new T3.Group(), fmesh = new T3.Mesh(fgeo, fmat); fence.add(fmesh); scene.add(fence);
-  let bump = 0;
   let W = 0, H = 0;
   function size(){
     const w = st.clientWidth, h = st.clientHeight; if (w === W && h === H) return; W = w; H = h;
@@ -519,7 +509,7 @@ function buildView3D(){
       const op = +getComputedStyle(el).opacity;
       L.g.position.set(r.left - sr.left + 59.5*s, -(r.top - sr.top + 108.5*s), 0);
       L.g.rotation.z = -rot; L.g.scale.set(s*sx, s*sy, s);
-      // turn in depth: a gentle sway at rest, a real turn mid-air for the lamb clearing the fence
+      // turn in depth: a gentle sway at rest, a real turn mid-air for the lamb leaving the centre
       let yaw = reduce ? 0 : Math.sin(t*.6 + L.ph)*.35;
       if (el._jump) {
         const p = Math.min(1, (performance.now() - el._jump.t)/el._jump.d), e = p*p*(3 - 2*p);
@@ -530,15 +520,6 @@ function buildView3D(){
       L.fl.scale.set(30*(2 - f), 38*f, 1);
       L.mats.forEach(m => m.opacity = op); L.g.visible = op > .01;
     });
-    { const r = fenceEl.getBoundingClientRect(), s = r.width/88, D = cam.position.z, f = (D - FZ)/D;
-      const px = r.left - sr.left + 44*s, py = -(r.top - sr.top + 16.5*s);
-      fence.position.set(W/2 + (px - W/2)*f, -H/2 + (py + H/2)*f, FZ); fence.scale.setScalar(s*f);
-      const j = [...$('dRow').querySelectorAll('.lamb')].find(e => e._jump && performance.now() - e._jump.t < e._jump.d);
-      if (j) { const p = (performance.now() - j._jump.t)/j._jump.d; bump = Math.max(bump, Math.sin(Math.min(1, Math.max(0, (p - .35)/.4))*Math.PI)); }
-      bump *= .93;
-      fmesh.rotation.y = (reduce ? 0 : Math.sin(t*.4)*.22) + bump*.25*(j ? j._jump.sg : 1);
-      fmesh.rotation.x = reduce ? 0 : -.12 + Math.sin(t*.33)*.04 - bump*.18;
-      fmesh.position.y = -bump*3; }
     pool.forEach((L, el) => { if (!live.has(el)) { scene.remove(L.g); L.mats.forEach(m => m.dispose()); pool.delete(el); } });
     rd.render(scene, cam);
   })();
@@ -654,19 +635,24 @@ $('wform').onsubmit = async e => {
 // ---------- 12 everyone's lambs ----------
 let order = [], di = 0;
 const sorted = () => [...candles.entries()].sort((a, b) => b[1].at - a[1].at).map(e => e[0]);   // newest first
-// queue: upcoming lamb waits on the left, counted lambs land on the right after jumping the fence
-const SC = 81/111, C0 = {x: 90, y: 262, s: 1, o: 1};
+// queue: upcoming lamb waits on the left, counted lambs move on to the right
+const SC = 81/111, FEET = 400, C0 = {x: 145.5, y: FEET - 147, s: 1, o: 1};
 let N = 1;      // lambs shown on each side
 function sideCount(){
   const k = parseFloat(getComputedStyle(app).getPropertyValue('--k')) || 1;
   const room = (innerWidth / k - 402) / 2;
   return Math.min(6, 1 + Math.max(0, Math.ceil((room - 10) / 100)));
 }
-// o > 0: waiting lambs to the left, o < 0: counted lambs past the fence on the right
-function box(o){
+// o > 0: waiting lambs to the left, o < 0: counted lambs on the right
+function slot(o){
   if (!o) return C0;
   const a = Math.abs(o), s = SC * Math.pow(.9, a - 1);
-  return {x: o > 0 ? -51 - (a - 1)*100 : 368 + (a - 1)*100, y: 388.86 - 147*s, s, o: a <= N ? .5 * Math.pow(.75, a - 1) : 0};
+  return {x: o > 0 ? 10.5 - (a - 1)*100 : 310.5 + (a - 1)*100, y: FEET - 147*s, s, o: a <= N ? .5 * Math.pow(.75, a - 1) : 0};
+}
+// each lamb keeps the candle size it was made with: same feet line, same centre, scaled around it
+function box(o, id){
+  const b = slot(o), c = candles.get(id), z = c ? lambScale(c.len ?? .46) : 1, s = b.s * z;
+  return {x: b.x + 55.5*b.s*(1 - z), y: b.y + 147*b.s - 147*s, s, o: b.o};
 }
 function lambAt(id, b){
   const el = placeLamb(document.createElement('div'), candles.get(id), b.x, b.y, b.s);
@@ -676,7 +662,7 @@ function renderDetail(){
   const row = $('dRow'); row.innerHTML = '';
   if (!order.length) return;
   N = sideCount();
-  for (let o = N; o >= -N; o--) { const id = order[di + o]; if (id) { const el = lambAt(id, box(o)); el.dataset.o = o; row.appendChild(el); } }
+  for (let o = N; o >= -N; o--) { const id = order[di + o]; if (id) { const el = lambAt(id, box(o, id)); el.dataset.o = o; row.appendChild(el); } }
   const cd = candles.get(order[di]);
   $('dWish').style.opacity = 1;
   if (cd) { $('dWish').textContent = cd.wish; $('dHead').textContent = cd.name ? T[lang].by(cd.name) : T[lang].wish; }
@@ -732,12 +718,12 @@ async function move(dir){
   busy = true; $('prevB').disabled = $('nextB').disabled = true;
   const row = $('dRow'), runs = [];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const jo = dir > 0 ? 0 : -1;                       // the lamb that clears the fence
+  const jo = dir > 0 ? 0 : -1;                       // the lamb that leaves the centre
   const jc = candles.get(order[di + jo]), style = STYLE[jc.p] || 'arc', D = reduce ? 1 : paceOf(jc.c);
   $('dWish').style.transition = 'opacity .35s'; $('dWish').style.opacity = 0;
-  [...row.children].forEach(el => { const o = +el.dataset.o; runs.push(fly(el, box(o), box(o - dir), o === jo ? style : 'walk', D)); });
+  [...row.children].forEach(el => { const o = +el.dataset.o; runs.push(fly(el, box(o, el.dataset.id), box(o - dir, el.dataset.id), o === jo ? style : 'walk', D)); });
   const no = dir > 0 ? N + 1 : -N - 1, nid = order[di + no];
-  if (nid) { const el = lambAt(nid, box(no)); dir > 0 ? row.prepend(el) : row.append(el); runs.push(fly(el, box(no), box(no - dir), 'walk', D)); }
+  if (nid) { const el = lambAt(nid, box(no, nid)); dir > 0 ? row.prepend(el) : row.append(el); runs.push(fly(el, box(no, nid), box(no - dir, nid), 'walk', D)); }
   await Promise.all(runs);
   di = t; renderDetail(); busy = false;
 }
@@ -754,11 +740,11 @@ function note(msg){ const n = $('note'); n.textContent = msg; n.hidden = false; 
 // ---- shared candles: Firebase (GitHub Pages build) ----
 const FB = null;
 const SAMPLES = [
-  {id:'sample-1', name:'구름양', p:'half', c:'#fe9f3e', len:.46, size:.55, lw:.56, px:.5, pos:.5, at:1, wish:'2027년에는 가족들 모두 아프지 않고 건강하게 지냈으면 좋겠어요. 엄마 아빠랑 여행도 꼭 한 번 가기!'},
-  {id:'sample-2', name:'취준생 민트', p:'flower', c:'#d9051c', len:.6, size:.36, lw:.56, px:.5, pos:.5, at:2, wish:'취업 성공해서 첫 월급으로 부모님께 선물 사드리기 🎁'},
-  {id:'sample-3', name:'작심삼일 탈출', p:'checker', c:'#3aaa7e', len:.35, size:.3, lw:.56, px:.5, pos:.5, at:3, wish:'올해는 운동 꾸준히 하기. 주 3회 필라테스, 이번엔 진짜로.'},
-  {id:'sample-4', name:'하늘', p:'zigzag', c:'#8bc3ed', len:.5, size:.45, lw:.7, px:.5, pos:.5, at:4, wish:'좋은 사람들이랑 좋은 일만 가득한 한 해 되기를. 다들 행복하자!'},
-  {id:'sample-5', name:'책벌레', p:'dots', c:'#a380a3', len:.7, size:.25, lw:.56, px:.5, pos:.5, at:5, wish:'책 20권 읽기, 혼자 해외여행 가보기, 그리고 나를 조금 더 아껴주기.'}
+  {id:'sample-1', name:'구름양', p:'half', c:'#fe9f3e', len:0.15, size:.55, lw:.56, px:.5, pos:.5, at:1, wish:'2027년에는 가족들 모두 아프지 않고 건강하게 지냈으면 좋겠어요. 엄마 아빠랑 여행도 꼭 한 번 가기!'},
+  {id:'sample-2', name:'취준생 민트', p:'flower', c:'#d9051c', len:1, size:.36, lw:.56, px:.5, pos:.5, at:2, wish:'취업 성공해서 첫 월급으로 부모님께 선물 사드리기 🎁'},
+  {id:'sample-3', name:'작심삼일 탈출', p:'checker', c:'#3aaa7e', len:0.05, size:.3, lw:.56, px:.5, pos:.5, at:3, wish:'올해는 운동 꾸준히 하기. 주 3회 필라테스, 이번엔 진짜로.'},
+  {id:'sample-4', name:'하늘', p:'zigzag', c:'#8bc3ed', len:0.75, size:.45, lw:.7, px:.5, pos:.5, at:4, wish:'좋은 사람들이랑 좋은 일만 가득한 한 해 되기를. 다들 행복하자!'},
+  {id:'sample-5', name:'책벌레', p:'dots', c:'#a380a3', len:0.4, size:.25, lw:.56, px:.5, pos:.5, at:5, wish:'책 20권 읽기, 혼자 해외여행 가보기, 그리고 나를 조금 더 아껴주기.'}
 ];
 function refresh(){
   const end = di >= order.length && order.length, keep = order[di]; order = sorted(); di = end ? order.length : Math.max(0, order.indexOf(keep));
