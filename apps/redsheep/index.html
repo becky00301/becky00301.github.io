@@ -142,6 +142,8 @@ button,input,textarea{font:inherit;color:inherit}
 <style>
 #bShelf{position:absolute;left:-1200px;top:344px;width:2802px;height:9px;background:rgba(255,255,255,.18)}
 #prev{transition:width .15s,height .15s,left .15s,top .15s}
+#prev3d{position:absolute;display:block;cursor:grab;touch-action:pan-y;z-index:2}
+#prev3d:active{cursor:grabbing}
 #bScroll{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
 #bScroll::-webkit-scrollbar{width:6px}
 #bScroll::-webkit-scrollbar-track{background:transparent;margin:12px 0}
@@ -353,6 +355,105 @@ function lambSVG(c, o = {}){
 // place a lamb: group box (Figma 111 x 147 at scale 1) -> svg box 119 x 155
 function placeLamb(el, c, gx, gy, s, o){ el.innerHTML = lambSVG(c, o); Object.assign(el.style, {left: (gx - 4*s) + 'px', top: (gy - 4*s) + 'px', width: 119*s + 'px', height: 155*s + 'px'}); return el; }
 
+// ---------- 3D lamb candle (builder preview) ----------
+const L3 = {on: false};
+function lambShapes(T3){
+  const shapes = [], tok = LAMB.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/g); let i = 0, cmd = '', sh = null;
+  const Y = v => 155 - v;                     // svg y-down -> y-up
+  while (i < tok.length) {
+    if (/[MLCZ]/.test(tok[i])) cmd = tok[i++];
+    if (cmd === 'M') { sh = new T3.Shape(); shapes.push(sh); sh.moveTo(+tok[i++], Y(+tok[i++])); cmd = 'L'; }
+    else if (cmd === 'L') sh.lineTo(+tok[i++], Y(+tok[i++]));
+    else if (cmd === 'C') { const a = [+tok[i++], Y(+tok[i++]), +tok[i++], Y(+tok[i++]), +tok[i++], Y(+tok[i++])]; sh.bezierCurveTo(...a); }
+    else if (cmd === 'Z') { sh && sh.closePath(); cmd = ''; }
+    else i++;
+  }
+  return shapes;
+}
+function capSVG(c){                           // the pattern as it sits inside the lamb, 119 x 155
+  const id = 'tx' + (++uid);
+  if (c.p === 'plain') return `<svg xmlns="http://www.w3.org/2000/svg" width="476" height="620" viewBox="0 0 119 155"><rect width="119" height="155" fill="${c.c}"/></svg>`;
+  const d = PD[c.p], sc = scaleOf(c.size), W = d.Tx*sc, H = d.Ty*sc;
+  const tx = 59.5 - (960 - d.X0)*sc + ((c.px ?? .5) - .5)*W, ty = 93 - (540 - d.Y0)*sc + ((c.pos ?? .5) - .5)*H;
+  return `<svg xmlns="http://www.w3.org/2000/svg" fill="none" width="476" height="620" viewBox="0 0 119 155"><defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="${W}" height="${H}" viewBox="${d.X0} ${d.Y0} ${d.Tx} ${d.Ty}" patternTransform="translate(${tx} ${ty})">${body(c.p, c.c, lwOf(c.lw))}</pattern></defs><rect width="119" height="155" fill="#fff"/><rect width="119" height="155" fill="url(#${id})"/></svg>`;
+}
+function init3D(){
+  if (L3.started) return; L3.started = true;
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  s.onload = () => { try { build3D(); } catch(e) { L3.on = false; } };
+  document.head.appendChild(s);
+}
+function build3D(){
+  const T3 = window.THREE, cv = document.createElement('canvas');
+  cv.id = 'prev3d'; cv.setAttribute('aria-label', '3D 양초 미리보기 — 끌어서 돌려보기');
+  $('bCv').insertBefore(cv, $('bScroll'));
+  const rd = new T3.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+  rd.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  rd.outputEncoding = T3.sRGBEncoding;
+  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(26, 1, 1, 5000);
+  scene.add(new T3.HemisphereLight(0xfff4ea, 0x3a2a24, .75));
+  const key = new T3.DirectionalLight(0xffffff, .55); key.position.set(-120, 160, 260); scene.add(key);
+  const flameLight = new T3.PointLight(0xffd59a, 1.1, 260, 1.6); scene.add(flameLight);
+
+  const geo = new T3.ExtrudeGeometry(lambShapes(T3), {depth: 14, bevelEnabled: true, bevelThickness: 4, bevelSize: 2.4, bevelSegments: 5, curveSegments: 28});
+  geo.translate(-59.5, -62, -7);
+  const canvas = document.createElement('canvas'); canvas.width = 476; canvas.height = 620;
+  const tex = new T3.CanvasTexture(canvas); tex.encoding = T3.sRGBEncoding;
+  tex.repeat.set(1/119, 1/155); tex.anisotropy = 4;
+  const capMat = new T3.MeshStandardMaterial({map: tex, roughness: .62, metalness: 0});
+  const sideMat = new T3.MeshStandardMaterial({color: 0x000000, roughness: .5, metalness: 0});
+  const mesh = new T3.Mesh(geo, [capMat, sideMat]);
+  const g = new T3.Group(); g.add(mesh); scene.add(g);
+
+  const fl = new T3.Sprite(new T3.SpriteMaterial({map: new T3.TextureLoader().load(A.flame), blending: T3.AdditiveBlending, depthWrite: false, transparent: true}));
+  fl.scale.set(30, 38, 1); fl.position.set(37, 75, 0); g.add(fl);
+  flameLight.position.set(37, 80, 30);
+
+  // drag to turn, otherwise sway slowly
+  let drag = null, spin = 0, vel = 0;
+  cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, s: spin}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (drag) { const n = drag.s + (e.clientX - drag.x) * .012; vel = n - spin; spin = n; } });
+  const up = () => drag = null; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+  let texBusy = false, texNext = null;
+  function paintTex(c){
+    if (texBusy) { texNext = c; return; }
+    texBusy = true;
+    const img = new Image();
+    img.onload = () => { const x = canvas.getContext('2d'); x.clearRect(0, 0, 476, 620); x.drawImage(img, 0, 0); tex.needsUpdate = true; done(); };
+    img.onerror = done;
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(capSVG(c));
+    function done(){ texBusy = false; if (texNext) { const n = texNext; texNext = null; paintTex(n); } }
+  }
+  let box = null;
+  L3.update = (c, s, m) => {
+    paintTex(c); sideMat.color.set(c.p === 'plain' ? c.c : c.c);
+    const w = Math.round(320*m), h = Math.round(250*m), x = PV.cx - w/2, y = PV.feet + 24*m - h;
+    if (!box || box.w !== w || box.h !== h || box.x !== x || box.y !== y) {
+      box = {w, h, x, y}; Object.assign(cv.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'});
+      rd.setSize(w, h, false); cam.aspect = w/h; cam.position.set(0, 0, (h/2) / Math.tan(13 * Math.PI/180)); cam.updateProjectionMatrix();
+    }
+    g.scale.setScalar(s*m);
+    g.position.set(0, -h/2 + 24*m + 59*s*m, 0);
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t0 = performance.now();
+  (function loop(){
+    requestAnimationFrame(loop);
+    if (!$('s-build').classList.contains('on')) return;
+    const t = (performance.now() - t0)/1000;
+    if (!drag) { vel *= .94; spin += vel; }
+    g.rotation.y = spin + (reduce ? 0 : Math.sin(t*.7)*.5);
+    g.rotation.x = reduce ? 0 : Math.sin(t*.45)*.06;
+    const f = reduce ? 1 : 1 + Math.sin(t*9)*.04 + Math.sin(t*13.7)*.03;
+    fl.scale.set(30*(2 - f), 38*f, 1); flameLight.intensity = 1.05*f;
+    rd.render(scene, cam);
+  })();
+  L3.on = true; $('prev').style.visibility = 'hidden';
+  sync();
+}
+
 // ---------- text ----------
 const T = {
   ko:{light:'양초 키기',light2:'양초 키기',pat:'양초 패턴',col:'패턴 색상',len:'양초 크기',size:'패턴 크기',pos:'패턴 위치',lw:'선 굵기',wish:'2027 기원글',ph:'입력하기',open:'봉투 열기',next:'다음',nick:'닉네임',offline:'지금은 다른 사람들의 양초를 불러오지 못했어요.',endHead:'2027년으로!',endMsg:'모든 양이 2026을 넘었어요.\n새해 복 많이 받으세요.',endCount:n=>`양 ${n}마리, 모두 넘었어요`,by:n=>`${n}의 2027 기원글`,step1:'1 / 2 · 양초 꾸미기',step2:'2 / 2 · 기원글 쓰기',
@@ -422,6 +523,7 @@ function sync(fromHex){
   cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
     const s = lambScale(cur.len);   // Figma: group 111x147 at (139,179), feet at 326
     const m = s * PV.m; placeLamb($('prev'), cur, PV.cx - 55.5*m, PV.feet - 147*m, m);
+    if (L3.on) L3.update(cur, s, PV.m);
   });
 }
 $('form').onsubmit = e => e.preventDefault();
@@ -589,7 +691,7 @@ const loadScript = src => new Promise((ok, no) => { const s = document.createEle
   }
 })();
 
-setLang(lang); window.__ready = true; fit(); sync();
+setLang(lang); window.__ready = true; fit(); sync(); init3D();
 }
 </script>
 </body>
