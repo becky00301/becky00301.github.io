@@ -165,6 +165,10 @@ button,input,textarea{font:inherit;color:inherit}
 .sw{aspect-ratio:1;border-radius:999px;border:1px solid #fff;padding:0;cursor:pointer;background-color:#fff;background-repeat:repeat;opacity:.6;transition:opacity .2s}
 .col .sw{opacity:.4}
 .sw[aria-checked=true]{opacity:1}
+#moods{display:flex;flex-wrap:wrap;gap:8px}
+.mood{height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:inherit;font-size:15px;letter-spacing:-.45px;cursor:pointer;opacity:.65;transition:opacity .2s,background .2s}
+.mood[aria-checked=true]{opacity:1;background:rgba(255,255,255,.22);border-color:#fff}
+#moodHint{margin:10px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.6)}
 .sw:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hex{grid-column:span 3;height:45px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;letter-spacing:-.42px}
 .hex input{width:100%;background:none;border:0;outline:0;padding:0;font-size:16px;letter-spacing:-.42px;text-transform:uppercase}
@@ -193,6 +197,7 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="grp"><h2 data-t="size">패턴 크기</h2><div class="sl" data-k="size"><div class="fill"></div><div class="hd"></div><input type="range" min="0" max="1" step="0.01" aria-label="패턴 크기"></div></div>
 <div class="grp"><h2 data-t="pos">패턴 위치</h2><div class="two"><div class="sl" data-k="px"><div class="fill"></div><div class="hd"></div><span class="ax">X</span><input type="range" min="0" max="1" step="0.01" aria-label="패턴 위치 X"></div><div class="sl" data-k="pos"><div class="fill"></div><div class="hd"></div><span class="ax">Y</span><input type="range" min="0" max="1" step="0.01" aria-label="패턴 위치 Y"></div></div></div>
 <div class="grp" id="gLw"><h2 data-t="lw">선 굵기</h2><div class="sl" data-k="lw"><div class="fill"></div><div class="hd"></div><input type="range" min="0" max="1" step="0.01" aria-label="선 굵기"></div></div>
+<div class="grp"><h2 id="hMood" data-t="mood">양 성격</h2><div id="moods" role="radiogroup" aria-labelledby="hMood"></div><p id="moodHint"></p></div>
 <button class="pill" id="nextStep" type="button"><span data-t="next">다음</span></button>
 </form>
 <form class="panel" id="wform" novalidate>
@@ -448,7 +453,8 @@ function build3D(){
     if (!$('s-build').classList.contains('on')) return;
     const t = (performance.now() - t0)/1000;
     if (!drag) { vel *= .94; spin += vel; }
-    g.rotation.y = spin + (reduce ? 0 : Math.sin(t*.7)*.5);
+    let jy = 0; if (L3.jump) { const p = Math.min(1, (performance.now() - L3.jump.t)/L3.jump.d), e = p*p*(3 - 2*p); jy = L3.jump.full ? e*Math.PI*2 : Math.sin(e*Math.PI)*1.1; if (p >= 1) L3.jump = null; }
+    g.rotation.y = spin + jy + (reduce ? 0 : Math.sin(t*.7)*.5);
     g.rotation.x = reduce ? 0 : Math.sin(t*.45)*.06;
     const f = reduce ? 1 : 1 + Math.sin(t*9)*.04 + Math.sin(t*13.7)*.03;
     fl.scale.set(30*(2 - f), 38*f, 1); flameLight.intensity = 1.05*f;
@@ -528,10 +534,10 @@ function buildView3D(){
 
 // ---------- text ----------
 const T = {
-  ko:{light:'양초 보러 가기',make:'나도 양초 만들기',remake:'내 양초 다시 꾸미기',light2:'양초 키기',pat:'양초 패턴',col:'패턴 색상',len:'양초 크기',size:'패턴 크기',pos:'패턴 위치',lw:'선 굵기',wish:'2027 기원글',ph:'입력하기',open:'봉투 열기',next:'다음',nick:'닉네임',offline:'지금은 다른 사람들의 양초를 불러오지 못했어요.',endHead:'2027년으로!',endMsg:'모든 양이 2026을 넘었어요.\n새해 복 많이 받으세요.',endCount:n=>`양 ${n}마리, 모두 넘었어요`,by:n=>`${n}의 2027 기원글`,step1:'1 / 2 · 양초 꾸미기',step2:'2 / 2 · 기원글 쓰기',
+  ko:{light:'양초 보러 가기',mood:'양 성격',moods:{arc:['무난한','한 번에 폴짝 넘어가요'],bouncy:['깡총깡총','몇 번 콩콩 뛰다가 넘어가요'],float:['둥실둥실','구름처럼 천천히 떠올라요'],sharp:['씩씩한','힘껏 박차고 착지해요'],flip:['재주꾼','공중제비를 돌아요'],glide:['우아한','미끄러지듯 날아가요'],squash:['말랑말랑','몸을 쭉 늘렸다 줄였다 해요'],zigzag:['신난','통통 두 번 튀어요'],twist:['빙글빙글','몸을 비틀며 돌아요'],walk:['느긋한','뛰지 않고 걸어가요']},make:'나도 양초 만들기',remake:'내 양초 다시 꾸미기',light2:'양초 키기',pat:'양초 패턴',col:'패턴 색상',len:'양초 크기',size:'패턴 크기',pos:'패턴 위치',lw:'선 굵기',wish:'2027 기원글',ph:'입력하기',open:'봉투 열기',next:'다음',nick:'닉네임',offline:'지금은 다른 사람들의 양초를 불러오지 못했어요.',endHead:'2027년으로!',endMsg:'모든 양이 2026을 넘었어요.\n새해 복 많이 받으세요.',endCount:n=>`양 ${n}마리, 모두 넘었어요`,by:n=>`${n}의 2027 기원글`,step1:'1 / 2 · 양초 꾸미기',step2:'2 / 2 · 기원글 쓰기',
       count:(i,n)=>`양 ${i}마리`,local:'로그인하면 다른 사람들의 양초도 함께 보여요.',fail:'양초를 켜지 못했어요. 잠시 후 다시 시도해 주세요.',
       letter:'정미년.\n작은 촛불, 밤하늘의 별의 기운을 담은\n양의 해입니다.\n\n누군가에게 이 촛불이\n캄캄한 밤 한줄기 빛이,\n나의 열정의 도화선이,\n포근한 벽난로의 따스함이 되어주기를\n기도합니다.\n\n이 글을 본 여러분들 모두\n평안한 2027년 되시길 바랍니다.'},
-  en:{light:'See the candles',make:'Make my candle',remake:'Redo my candle',light2:'Light the candle',pat:'Candle pattern',col:'Pattern color',len:'Candle size',size:'Pattern size',pos:'Pattern position',lw:'Line weight',wish:'My wish for 2027',ph:'Type here',open:'Open the envelope',next:'Next',nick:'Nickname',offline:'Couldn\u2019t load everyone\u2019s candles right now.',endHead:'Into 2027!',endMsg:'Every sheep has jumped over 2026.\nHappy New Year.',endCount:n=>`All ${n} sheep made it`,by:n=>`${n}\u2019s wish for 2027`,step1:'1 / 2 · Decorate your candle',step2:'2 / 2 · Write your wish',
+  en:{light:'See the candles',mood:'Sheep personality',moods:{arc:['Easygoing','One easy hop'],bouncy:['Bouncy','A few little hops, then over'],float:['Dreamy','Floats up like a cloud'],sharp:['Brave','Pushes off hard and lands'],flip:['Acrobat','Does a somersault'],glide:['Graceful','Glides through the air'],squash:['Squishy','Stretches and squashes'],zigzag:['Excited','Bounces twice'],twist:['Twirly','Twists and spins'],walk:['Laid-back','Strolls instead of jumping']},make:'Make my candle',remake:'Redo my candle',light2:'Light the candle',pat:'Candle pattern',col:'Pattern color',len:'Candle size',size:'Pattern size',pos:'Pattern position',lw:'Line weight',wish:'My wish for 2027',ph:'Type here',open:'Open the envelope',next:'Next',nick:'Nickname',offline:'Couldn\u2019t load everyone\u2019s candles right now.',endHead:'Into 2027!',endMsg:'Every sheep has jumped over 2026.\nHappy New Year.',endCount:n=>`All ${n} sheep made it`,by:n=>`${n}\u2019s wish for 2027`,step1:'1 / 2 · Decorate your candle',step2:'2 / 2 · Write your wish',
       count:(i,n)=>`${i} sheep`,local:'Sign in to see everyone’s candles.',fail:'Your candle didn’t light. Please try again.',
       letter:'In Korea, every year is watched over by one of twelve animals, each carrying the energy of an element.\n\n2027 is the year of the Red Sheep — carrying the spirit of a small candle and the stars in the night sky.\n\nI pray that, for someone, this candle becomes\na ray of light in the darkest night,\nthe spark that lights their passion,\nthe cozy warmth of a fireplace.\n\nTo all of you reading this,\nI wish you a peaceful 2027.'}
 };
@@ -544,6 +550,7 @@ function setLang(l){
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T[l][el.dataset.t]);
   document.querySelectorAll('[data-p]').forEach(el => el.placeholder = T[l][el.dataset.p]);
   $('letter').textContent = T[l].letter; $('letter').lang = l;
+  if ($('moods').children.length) { renderMoods(); sync(); }
   $('env').setAttribute('aria-label', T[l].open);
   if ($('s-detail').classList.contains('on')) renderDetail();
 }
@@ -571,11 +578,15 @@ function openDetail(id){ order = sorted(); di = id ? Math.max(0, order.indexOf(i
 $('toBuild').onclick = () => openDetail();
 
 // ---------- 6 builder ----------
-const cur = {p:'checker', c:'#000000', len:.46, size:.36, lw:.56, px:.5, pos:.5};
+const cur = {p:'checker', c:'#000000', len:.46, size:.36, lw:.56, px:.5, pos:.5, mood:'bouncy'};
+const MOODS = ['arc','bouncy','float','sharp','flip','glide','squash','zigzag','twist','walk'];
 $('pats').innerHTML = PATS.map(p => `<button type="button" class="sw" role="radio" data-p="${p}" aria-label="${p}"></button>`).join('');
 $('cols').innerHTML = COLORS.map(c => `<button type="button" class="sw" role="radio" data-c="${c}" aria-label="${c}" style="background:${c}"></button>`).join('')
   + `<label class="hex"><span>HEX</span><input id="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"></label>`;
 document.querySelectorAll('#pats .sw').forEach(b => swatch(b, b.dataset.p));
+function renderMoods(){ $('moods').innerHTML = MOODS.map(k => `<button type="button" class="mood" role="radio" data-m="${k}">${T[lang].moods[k][0]}</button>`).join(''); }
+renderMoods();
+$('moods').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { cur.mood = b.dataset.m; sync(); demoJump(); } };
 $('pats').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { cur.p = b.dataset.p; sync(); } };
 $('cols').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { cur.c = b.dataset.c; sync(); } };
 $('hex').oninput = e => { const v = e.target.value.replace(/[^0-9a-f]/gi, '').slice(0,6); if (v.length === 6) { cur.c = '#' + v.toLowerCase(); sync(true); } };
@@ -584,6 +595,8 @@ let raf = 0;
 function sync(fromHex){
   document.querySelectorAll('#pats .sw').forEach(b => b.setAttribute('aria-checked', b.dataset.p === cur.p));
   document.querySelectorAll('#cols .sw').forEach(b => b.setAttribute('aria-checked', b.dataset.c === cur.c));
+  document.querySelectorAll('#moods .mood').forEach(b => b.setAttribute('aria-checked', b.dataset.m === cur.mood));
+  $('moodHint').textContent = T[lang].moods[cur.mood][1];
   if (!fromHex) $('hex').value = cur.c.slice(1).toUpperCase();
   document.querySelectorAll('.sl').forEach(s => {
     const v = cur[s.dataset.k], w = (s.offsetWidth || 349) * v;
@@ -599,6 +612,14 @@ function sync(fromHex){
     if (L3.on) L3.update(cur, s, PV.m);
   });
 }
+// a hop in place so the chosen personality can be seen right away
+function demoJump(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const f = J[cur.mood] || J.arc, dur = paceOf(cur.c), m = PV.m * .7, opt = {duration: dur, easing: EASE[cur.mood] || 'cubic-bezier(.35,0,.4,1)'};
+  const fr = f.map(([o, t, y, r, sx, sy]) => ({offset: o, transform: `translateX(${Math.sin(t*Math.PI*2)*6*m}px) translateY(${y*m}px) rotate(${r}deg) scale(${sx},${sy})`, transformOrigin: '50% 80%'}));
+  [$('prev'), $('prev3d')].forEach(el => el && el.animate(fr, opt));
+  if (L3.on) L3.jump = {t: performance.now(), d: dur, full: cur.mood === 'twist' || cur.mood === 'float'};
+}
 $('form').onsubmit = e => e.preventDefault();
 function step(n){ $('s-build').classList.toggle('step2', n === 2); $('bScroll').scrollTop = 0; }
 $('nextStep').onclick = () => { step(2); setTimeout(() => $('nick').focus({preventScroll:true}), 300); };
@@ -609,7 +630,7 @@ $('wish').oninput = () => $('lightBtn').disabled = !$('wish').value.trim();
 const candles = new Map(); let myId = null, db = null;
 function loadMine(){
   const m = myId && candles.get(myId);
-  if (m) { Object.assign(cur, {p:m.p, c:m.c, len:m.len, size:m.size, lw:m.lw, px:m.px, pos:m.pos}); $('wish').value = m.wish; $('nick').value = m.name || ''; }
+  if (m) { Object.assign(cur, {p:m.p, c:m.c, len:m.len, size:m.size, lw:m.lw, px:m.px, pos:m.pos, mood:m.mood}); $('wish').value = m.wish; $('nick').value = m.name || ''; }
   $('lightBtn').disabled = !$('wish').value.trim();
   sync();
 }
@@ -617,6 +638,7 @@ const n01 = (v, d) => v == null || !isFinite(+v) ? d : Math.min(1, Math.max(0, +
 const clean = v => ({
   p: PATS.includes(v.p) ? v.p : 'plain', c: /^#[0-9a-f]{6}$/i.test(v.c) ? v.c : '#000000',
   len: n01(v.len, .46), size: n01(v.size, .36), lw: n01(v.lw, .56), px: n01(v.px, .5), pos: n01(v.pos, .5),
+  mood: MOODS.includes(v.mood) ? v.mood : (STYLE[v.p] || 'arc'),
   wish: String(v.wish || '').slice(0, 200), name: String(v.name || '').trim().slice(0, 16), at: +v.at || 0
 });
 $('wform').onsubmit = async e => {
@@ -719,7 +741,7 @@ async function move(dir){
   const row = $('dRow'), runs = [];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const jo = dir > 0 ? 0 : -1;                       // the lamb that leaves the centre
-  const jc = candles.get(order[di + jo]), style = STYLE[jc.p] || 'arc', D = reduce ? 1 : paceOf(jc.c);
+  const jc = candles.get(order[di + jo]), style = jc.mood || STYLE[jc.p] || 'arc', D = reduce ? 1 : paceOf(jc.c);
   $('dWish').style.transition = 'opacity .35s'; $('dWish').style.opacity = 0;
   [...row.children].forEach(el => { const o = +el.dataset.o; runs.push(fly(el, box(o, el.dataset.id), box(o - dir, el.dataset.id), o === jo ? style : 'walk', D)); });
   const no = dir > 0 ? N + 1 : -N - 1, nid = order[di + no];
@@ -761,7 +783,7 @@ const loadScript = src => new Promise((ok, no) => { const s = document.createEle
     const cred = await firebase.auth().signInAnonymously();
     myId = cred.user.uid;
     const col = firebase.firestore().collection('candles');
-    db = { doc: () => ({ set: d => col.doc(myId).set({name: d.name || '', wish: d.wish, p: d.p, c: d.c, len: d.len, size: d.size, lw: d.lw, px: d.px, pos: d.pos, at: d.at}) }) };
+    db = { doc: () => ({ set: d => col.doc(myId).set({name: d.name || '', wish: d.wish, p: d.p, c: d.c, len: d.len, size: d.size, lw: d.lw, px: d.px, pos: d.pos, mood: d.mood, at: d.at}) }) };
     col.onSnapshot(snap => {
       candles.clear();
       snap.forEach(s => { const v = s.data(); if (v && v.wish) candles.set(s.id, clean(v)); });
