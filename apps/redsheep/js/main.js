@@ -13,7 +13,25 @@ import { SAMPLES } from './samples.js';
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pause = ms => wait(reduceMotion ? 0 : ms);
+
+// Timed steps of the opening. Skip resolves every pending step at once.
+let skipping = false;
+const pending = new Set();
+function pause(ms) {
+  if (skipping || reduceMotion) return Promise.resolve();
+  return new Promise(resolve => {
+    const step = { resolve, id: setTimeout(() => { pending.delete(step); resolve(); }, ms) };
+    pending.add(step);
+  });
+}
+function skipIntro() {
+  if (skipping) return;
+  skipping = true;
+  document.body.classList.add('is-skipping');
+  pending.forEach(step => { clearTimeout(step.id); step.resolve(); });
+  pending.clear();
+  openEnvelope();             // runs straight through to the open letter
+}
 
 // ---------- screens ----------
 
@@ -77,8 +95,12 @@ const storeReady = createStore().then(async store => {
 // ---------- 1. envelope ----------
 
 const envelope = $('envelope');
-envelope.addEventListener('click', async () => {
-  if (envelope.classList.contains('is-open')) return;
+let envelopeOpening = null;
+function openEnvelope() {
+  envelopeOpening ??= runEnvelope();
+  return envelopeOpening;
+}
+async function runEnvelope() {
   envelope.classList.add('is-open');
   await pause(1100);
   envelope.classList.add('is-down');
@@ -86,8 +108,10 @@ envelope.addEventListener('click', async () => {
   envelope.classList.add('is-gone');
   await pause(900);
   await showScreen('letter');
-  letter.unfold();
-});
+  await letter.unfold();
+}
+envelope.addEventListener('click', openEnvelope);
+document.querySelectorAll('[data-skip]').forEach(btn => btn.addEventListener('click', skipIntro));
 
 // ---------- 2. letter ----------
 
@@ -129,6 +153,12 @@ const letter = (() => {
       document.body.dataset.screen = 'letter-lit';
       await pause(150);
       el.classList.add('is-ready');         // then the words appear
+      document.body.classList.add('letter-done');
+      if (skipping) {
+        await wait(50);                     // let the end state paint before transitions come back
+        document.body.classList.remove('is-skipping');
+        skipping = false;
+      }
     },
   };
 })();

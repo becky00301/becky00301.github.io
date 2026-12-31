@@ -3,6 +3,7 @@
 const STRINGS = {
   ko: {
     tap: '눌러서 열기',
+    skip: '건너뛰기',
     open: '봉투 열기',
     see: '양초 보러 가기',
     back: '뒤로',
@@ -51,6 +52,7 @@ const STRINGS = {
   },
   en: {
     tap: 'Tap to open',
+    skip: 'Skip',
     open: 'Open the envelope',
     see: 'See the candles',
     back: 'Back',
