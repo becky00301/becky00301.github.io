@@ -711,16 +711,8 @@ const J = {
 const STYLE = {dots:'bouncy', mini:'bouncy', half:'float', flower:'float', checker:'sharp', tri:'flip', tri2:'flip', diamond:'flip',
   vline:'glide', hline:'glide', diag:'glide', grid:'glide', dgrid:'glide', rings:'squash', zigzag:'zigzag', cross:'twist', plain:'arc'};
 const EASE = {float:'ease-in-out', glide:'linear', flip:'cubic-bezier(.4,0,.5,1)'};
-// colour sets the pace: the redder, the faster; the bluer, the slower; greys sit in the middle
-function paceOf(hex){
-  const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255)/255, g = (n >> 8 & 255)/255, b = (n & 255)/255;
-  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx - mn, l = (mx + mn)/2;
-  if (d < .05) return 1150;
-  const s = d / (1 - Math.abs(2*l - 1));
-  let hue = mx === r ? ((g - b)/d) % 6 : mx === g ? (b - r)/d + 2 : (r - g)/d + 4; hue *= 60;
-  const warm = (1 + Math.cos(hue * Math.PI/180))/2;          // red 1 ... cyan/blue 0
-  return Math.round(1150 + (1700 - 1000*warm - 1150) * Math.min(1, s*1.2));
-}
+// every lamb jumps at the same pace
+const paceOf = () => 1300;
 function fly(el, a, b, kind, dur){
   const dx = (b.x - a.x) - 4*(b.s - a.s), dy = (b.y - a.y) - 4*(b.s - a.s), k = b.s / a.s, sg = dx >= 0 ? 1 : -1;
   const f = J[kind] || J.arc, svg = el.firstChild;
