@@ -183,9 +183,9 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="lamb" id="prev"></div>
 <div id="bScroll">
 <form class="panel" id="form" novalidate>
-<div class="grp"><h2 id="hPat" data-t="pat">양초 패턴</h2><div class="grid6" id="pats" role="radiogroup" aria-labelledby="hPat"></div></div>
-<div class="grp col"><h2 id="hCol" data-t="col">패턴 색상</h2><div class="grid6" id="cols" role="radiogroup" aria-labelledby="hCol"></div></div>
 <div class="grp"><h2 data-t="len">양초 크기</h2><div class="sl" data-k="len"><div class="fill"></div><div class="hd"></div><input type="range" min="0" max="1" step="0.01" aria-label="양초 크기"></div></div>
+<div class="grp col"><h2 id="hCol" data-t="col">패턴 색상</h2><div class="grid6" id="cols" role="radiogroup" aria-labelledby="hCol"></div></div>
+<div class="grp"><h2 id="hPat" data-t="pat">양초 패턴</h2><div class="grid6" id="pats" role="radiogroup" aria-labelledby="hPat"></div></div>
 <div class="grp"><h2 data-t="size">패턴 크기</h2><div class="sl" data-k="size"><div class="fill"></div><div class="hd"></div><input type="range" min="0" max="1" step="0.01" aria-label="패턴 크기"></div></div>
 <div class="grp"><h2 data-t="pos">패턴 위치</h2><div class="two"><div class="sl" data-k="px"><div class="fill"></div><div class="hd"></div><span class="ax">X</span><input type="range" min="0" max="1" step="0.01" aria-label="패턴 위치 X"></div><div class="sl" data-k="pos"><div class="fill"></div><div class="hd"></div><span class="ax">Y</span><input type="range" min="0" max="1" step="0.01" aria-label="패턴 위치 Y"></div></div></div>
 <div class="grp" id="gLw"><h2 data-t="lw">선 굵기</h2><div class="sl" data-k="lw"><div class="fill"></div><div class="hd"></div><input type="range" min="0" max="1" step="0.01" aria-label="선 굵기"></div></div>
@@ -287,6 +287,9 @@ function fit(){
     [panel, wp].forEach(p => { p.style.width = pw + 'px'; p.style.marginLeft = ((W - pw)/2) + 'px'; });
     Object.assign(PV, {cx: 194.5, feet: 326, m: 1});
   }
+  const H = Math.max(874, innerHeight / k);           // builder uses the full screen height
+  cv.style.height = H + 'px'; cv.style.marginTop = (-H/2) + 'px';
+  if (wide) PV.feet = H/2 + 130;
   if (typeof sync === 'function' && window.__ready) sync();
 }
 fit(); addEventListener('resize', fit);
