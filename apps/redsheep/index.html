@@ -162,6 +162,8 @@ button,input,textarea{font:inherit;color:inherit}
 #prev3d:active{cursor:grabbing}
 #view3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 #s-detail.g3 #dRow .lamb svg{opacity:0}
+#s-detail.g3 #dRow .lamb{cursor:grab;touch-action:pan-y}
+#s-detail.g3 #dRow .lamb:active{cursor:grabbing}
 #bScroll{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
 #bScroll::-webkit-scrollbar{width:6px}
 #bScroll::-webkit-scrollbar-track{background:transparent;margin:12px 0}
@@ -535,6 +537,17 @@ function buildView3D(){
     spin.add(m); spin.add(fl); g.add(spin); scene.add(g);
     L = {g, spin, mats: [cap, side, fl.material], fl, ph: Math.random()*6.28}; pool.set(el, L); return L;
   }
+  // drag a lamb sideways to turn it; it keeps a little momentum when let go
+  let drag = null;
+  $('dRow').addEventListener('pointerdown', e => {
+    const el = e.target.closest('.lamb'); if (!el) return;
+    drag = {el, x: e.clientX, s: el._spin || 0}; el._vel = 0; $('dRow').setPointerCapture(e.pointerId);
+  });
+  $('dRow').addEventListener('pointermove', e => {
+    if (!drag) return; const n = drag.s + (e.clientX - drag.x) * .012; drag.el._vel = n - (drag.el._spin || 0); drag.el._spin = n;
+  });
+  const endDrag = () => drag = null;
+  $('dRow').addEventListener('pointerup', endDrag); $('dRow').addEventListener('pointercancel', endDrag);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now();
   (function loop(){
     requestAnimationFrame(loop);
@@ -555,7 +568,8 @@ function buildView3D(){
         const p = Math.min(1, (performance.now() - el._jump.t)/el._jump.d), e = p*p*(3 - 2*p);
         yaw += el._jump.full ? e*Math.PI*2*el._jump.sg : Math.sin(e*Math.PI)*1.1*el._jump.sg;
       }
-      L.spin.rotation.y = yaw; L.spin.rotation.x = reduce ? 0 : Math.sin(t*.45 + L.ph)*.05;
+      if (!drag || drag.el !== el) { el._vel = (el._vel || 0) * .94; el._spin = (el._spin || 0) + el._vel; }
+      L.spin.rotation.y = yaw + (el._spin || 0); L.spin.rotation.x = reduce ? 0 : Math.sin(t*.45 + L.ph)*.05;
       const f = reduce ? 1 : 1 + Math.sin(t*9 + L.ph)*.04 + Math.sin(t*13.7 + L.ph)*.03;
       L.fl.scale.set(30*(2 - f), 38*f, 1);
       L.mats.forEach(m => m.opacity = op); L.g.visible = op > .01;
