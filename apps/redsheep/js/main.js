@@ -24,6 +24,25 @@ function pause(ms) {
     pending.add(step);
   });
 }
+/**
+ * Wait until el has really finished its transform transition (slow phones can start
+ * it late), with a timeout in case the event never comes. Skip ends it at once.
+ */
+function transitionEnd(el, timeout) {
+  if (skipping || reduceMotion) return Promise.resolve();
+  return new Promise(resolve => {
+    const step = { resolve: done, id: setTimeout(done, timeout) };
+    function done() {
+      clearTimeout(step.id); pending.delete(step);
+      el.removeEventListener('transitionend', onEnd);
+      resolve();
+    }
+    function onEnd(e) { if (e.target === el && e.propertyName === 'transform') done(); }
+    el.addEventListener('transitionend', onEnd);
+    pending.add(step);
+  });
+}
+
 function skipIntro() {
   if (skipping) return;
   skipping = true;
@@ -144,15 +163,16 @@ const letter = (() => {
     async unfold() {
       if (shown) return;
       shown = true;
-      await pause(250);
+      const top = el.querySelector('.fold-half--top');
+      await pause(300);
       el.classList.remove('is-small');      // the folded card moves into place
-      await pause(1000);
+      await transitionEnd(el, 1600);
       el.classList.remove('is-folded');     // and opens
-      await pause(1350);
-      el.classList.add('is-open');          // fully open: swap the fold for the real sheet
+      await transitionEnd(top, 2200);
+      el.classList.add('is-open');          // fully open: swap the blank fold for the sheet
       document.body.dataset.screen = 'letter-lit';
-      await pause(150);
-      el.classList.add('is-ready');         // then the words appear
+      await pause(450);
+      el.classList.add('is-ready');         // only now do the words appear
       document.body.classList.add('letter-done');
       if (skipping) {
         await wait(50);                     // let the end state paint before transitions come back
@@ -268,6 +288,17 @@ const builder = (() => {
     if (hex.length === 6) { draft.c = `#${hex.toLowerCase()}`; sync(); }
   });
   $('in-hex').addEventListener('blur', sync);
+
+  // typing on a phone: smaller preview while a text field has focus
+  const isText = el => el?.matches?.('input:not([type="range"]):not([type="radio"]), textarea');
+  screen.addEventListener('focusin', e => {
+    if (!isText(e.target) || matchMedia('(min-width: 880px)').matches) return;
+    screen.classList.add('is-typing');
+    setTimeout(() => e.target.scrollIntoView({ block: 'nearest' }), 300);
+  });
+  screen.addEventListener('focusout', () => {
+    setTimeout(() => { if (!isText(document.activeElement)) screen.classList.remove('is-typing'); }, 100);
+  });
 
   function setStep(n) {
     screen.classList.toggle('is-step2', n === 2);

@@ -372,7 +372,7 @@ body[data-screen="builder"] .backdrop__grad {
 .lang-switch button[aria-pressed="true"] { color: var(--red); }
 
 /* contents fade in after the unfold */
-.letter__text, .letter__lamb, .lang-switch { opacity: 0; transition: opacity .7s ease; }
+.letter__text, .letter__lamb, .lang-switch { opacity: 0; transition: opacity .8s ease; }
 .letter.is-ready .letter__text,
 .letter.is-ready .letter__lamb,
 .letter.is-ready .lang-switch { opacity: 1; }
@@ -418,7 +418,7 @@ body[data-screen="builder"] .backdrop__grad {
 .parade {
   position: relative;
   width: 100%;
-  height: clamp(240px, 38dvh, 420px);
+  height: clamp(240px, 38svh, 420px);
   touch-action: pan-y;
   cursor: grab;
 }
@@ -462,20 +462,35 @@ body[data-screen="builder"] .backdrop__grad {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: linear-gradient(180deg, var(--bg) 85%, rgba(18, 18, 18, 0));
-  padding-bottom: 12px;
+  background: var(--bg);          /* opaque: the form scrolls underneath */
+  padding-bottom: 8px;
+}
+/* soft edge below the stage, so the form fades in instead of being cut */
+.builder__stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 28px;
+  background: linear-gradient(180deg, var(--bg), rgba(18, 18, 18, 0));
+  pointer-events: none;
 }
 .step { text-align: center; color: var(--text-muted); }
 .preview {
   position: relative;
   width: 100%;
-  height: clamp(180px, 30dvh, 320px);
+  height: clamp(180px, 30svh, 320px);
   margin-top: 4px;
   touch-action: pan-y;
   cursor: grab;
 }
 .preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.screen--builder.is-step2 .preview { height: clamp(150px, 24dvh, 280px); }
+.screen--builder.is-step2 .preview { height: clamp(150px, 24svh, 280px); }
+/* while typing on a phone the keyboard takes half the screen: shrink the preview,
+   and keep the focused field clear of the sticky stage */
+.screen--builder.is-typing .preview { height: clamp(110px, 16svh, 170px); }
+.builder__panel input, .builder__panel textarea { scroll-margin-top: calc(170px + 120px); scroll-margin-bottom: 24px; }
 
 .builder__panel {
   width: 100%;
@@ -613,16 +628,17 @@ body[data-screen="builder"] .backdrop__grad {
     min-height: 100dvh;
   }
   .builder__stage {
-    height: 100dvh;
+    height: 100svh;
     display: flex;
     flex-direction: column;
     background: none;
   }
+  .builder__stage::after { display: none; }
   .builder__stage .preview,
   .screen--builder.is-step2 .preview { flex: 1; height: auto; min-height: 320px; }
   .builder__panel { max-width: none; padding-top: 112px; padding-bottom: 80px; }
 
-  .parade { height: clamp(300px, 42dvh, 460px); }
+  .parade { height: clamp(300px, 42svh, 460px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
