@@ -19,8 +19,9 @@
   <meta name="twitter:image" content="https://becky00301.github.io/redsheep/og.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=7">
-  <script type="module" src="js/main.js?v=7"></script>
+  <link rel="preload" href="assets/fonts/suite.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <script type="module" src="js/main.js?v=8"></script>
 </head>
 <body data-screen="envelope">
   <div class="backdrop" aria-hidden="true">
@@ -43,8 +44,10 @@
           <img class="env-part env-back" src="assets/env/back.webp" alt="">
         </span>
         <span class="env-card">
-          <img class="env-card__lamb" src="assets/lamb-red.webp" alt="">
-          <img class="env-card__flame flicker" src="assets/flame-small.webp" alt="">
+          <span class="cover">
+            <img class="cover__lamb" src="assets/lamb-red.webp" alt="">
+            <img class="cover__flame flicker" src="assets/flame-small.webp" alt="">
+          </span>
         </span>
         <span class="envelope__layer envelope__layer--front">
           <img class="env-part env-side-r" src="assets/env/v6.svg" alt="">
@@ -68,16 +71,16 @@
       <button class="skip-btn" type="button" data-skip data-i18n="skip">건너뛰기</button>
     </header>
     <div class="screen__body">
-      <div class="letter is-folded is-small" id="letter">
+      <div class="letter is-folded" id="letter">
         <div class="letter__fold" aria-hidden="true">
           <div class="fold-half fold-half--bottom"></div>
           <div class="fold-half fold-half--top">
             <div class="fold-face fold-face--front"></div>
             <div class="fold-face fold-face--back">
-              <div class="fold-face__art">
-                <img class="fold-face__lamb" src="assets/lamb-red.webp" alt="">
-                <img class="fold-face__flame flicker" src="assets/flame-small.webp" alt="">
-              </div>
+              <span class="cover">
+                <img class="cover__lamb" src="assets/lamb-red.webp" alt="">
+                <img class="cover__flame flicker" src="assets/flame-small.webp" alt="">
+              </span>
             </div>
           </div>
         </div>

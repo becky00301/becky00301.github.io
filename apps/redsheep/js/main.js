@@ -64,15 +64,18 @@ const screens = {
 };
 let current = 'envelope';
 
-async function showScreen(name, backdrop = name) {
+async function showScreen(name, backdrop = name, { cut = false } = {}) {
   const from = screens[current], to = screens[name];
   if (from !== to) {
-    from.classList.add('is-leaving');
-    await pause(400);
+    if (!cut) {
+      from.classList.add('is-leaving');
+      await pause(400);
+    }
     from.classList.remove('is-leaving', 'is-entering', 'is-active');
     from.hidden = true;
     to.hidden = false;
-    to.classList.add('is-active', 'is-entering');
+    to.classList.add('is-active');
+    to.classList.toggle('is-entering', !cut);
     window.scrollTo(0, 0);
     current = name;
   }
@@ -121,15 +124,41 @@ function openEnvelope() {
   envelopeOpening ??= runEnvelope();
   return envelopeOpening;
 }
+/** The letter's own font, loaded early: without it the sheet would measure a little too long. */
+const letterFont = document.fonts?.load('16px "SUITE"', '양 A').catch(() => {}) ?? Promise.resolve();
+
 async function runEnvelope() {
+  await Promise.race([letterFont, pause(800)]);
+  fitCard();
   envelope.classList.add('is-open');
-  await pause(1100);
-  envelope.classList.add('is-down');
-  await pause(1100);
-  envelope.classList.add('is-gone');
-  await pause(900);
-  await showScreen('letter');
-  await letter.unfold();
+  await pause(1300);
+  envelope.classList.add('is-down');         // the envelope drops away, the letter stays
+  await pause(1250);
+  const from = card.getBoundingClientRect();
+  await showScreen('letter', 'letter', { cut: true });   // same sheet, same place: no fade
+  await letter.unfold(from);
+}
+
+/**
+ * Give the card in the envelope the proportions of the real letter folded in half.
+ * The letter's height depends on the screen, the language and the font, so measure it.
+ */
+const card = envelope.querySelector('.env-card');
+function fitCard() {
+  const screen = screens.letter, sheet = $('letter');
+  if (!screen.hidden) return;
+  screen.classList.add('is-measuring');
+  const ratio = sheet.offsetWidth / (sheet.offsetHeight / 2);
+  screen.classList.remove('is-measuring');
+  if (!(ratio > 0)) return;
+  const BODY = 322 / 253;                    // envelope width / height
+  let w = .9068, h = w * BODY / ratio;       // as fractions of the envelope
+  if (h > 1.12) { w *= 1.12 / h; h = 1.12; } // a tall sheet may stick out a little, not more
+  const pct = v => `${(v * 100).toFixed(2)}%`;
+  card.style.width = pct(w);
+  card.style.left = pct((1 - w) / 2);
+  card.style.top = pct(Math.min(-.0514, .96 - h));
+  card.style.aspectRatio = ratio.toFixed(4);
 }
 envelope.addEventListener('click', openEnvelope);
 document.querySelectorAll('[data-skip]').forEach(btn => btn.addEventListener('click', skipIntro));
@@ -162,15 +191,33 @@ const letter = (() => {
       try { $('letter-lamb').innerHTML = lambSVG(LETTER_LAMB); } catch { /* patterns missing */ }
       document.querySelectorAll('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === getLang())));
     },
-    async unfold() {
+    /** from: where the folded letter was left lying by the envelope (a DOMRect). */
+    async unfold(from) {
       if (shown) return;
       shown = true;
       const top = el.querySelector('.fold-half--top');
-      await pause(300);
-      el.classList.remove('is-small');      // the folded card moves into place
-      await transitionEnd(el, 1600);
-      el.classList.remove('is-folded');     // and opens
+      if (!skipping && !reduceMotion) {
+        const box = el.getBoundingClientRect();
+        // the folded letter lies on the lower half of the open one
+        const scale = from.width / box.width;
+        el.style.transform = `translate(${from.left - box.left}px, ${from.top - box.top - box.height / 2 * scale}px) scale(${scale})`;
+        await pause(250);
+
+        // it comes forward to the middle of the window...
+        const bar = screens.letter.querySelector('.topbar').getBoundingClientRect().bottom;
+        const middle = (bar + innerHeight) / 2;
+        const shift = Math.min(0, middle - (box.top + box.height * .75));
+        el.style.transition = 'transform .8s cubic-bezier(.5, 0, .2, 1)';
+        el.style.transform = `translate(0, ${shift}px)`;
+        await transitionEnd(el, 1300);
+
+        // ...and opens upwards while settling into place
+        el.style.transition = 'transform 1.3s cubic-bezier(.45, 0, .2, 1)';
+        el.style.transform = 'translate(0, 0)';
+      }
+      el.classList.remove('is-folded');
       await transitionEnd(top, 2200);
+      el.style.transition = el.style.transform = '';
       el.classList.add('is-open');          // fully open: swap the blank fold for the sheet
       document.body.dataset.screen = 'letter-lit';
       await pause(450);
