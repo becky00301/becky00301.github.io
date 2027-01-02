@@ -130,6 +130,13 @@ function makeRenderer(THREE, container) {
   return { renderer, scene };
 }
 
+/** Tilt a candle around the middle of its body (not its feet), so a somersault stays in place. */
+function setRoll(item, angle, height) {
+  const pivot = height * .45;
+  item.roll.rotation.z = angle;
+  item.roll.position.set(Math.sin(angle) * pivot, (1 - Math.cos(angle)) * pivot, 0);
+}
+
 /** Horizontal drag turns a candle; it keeps some momentum when let go. */
 function dragToTurn(el, pick) {
   let drag = null;
@@ -179,13 +186,19 @@ export async function createPreview(container) {
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
     // the biggest candle fills ~72% of the height and never overflows the width
-    const viewH = Math.max(height * MAX / .72, (BOX.w * MAX / .8) / camera.aspect);
-    // feet sit 15% above the bottom of the dark stage, not on its edge
-    camera.position.set(0, viewH * .35, viewH / 2 / Math.tan(15 * Math.PI / 180));
-    camera.lookAt(0, viewH * .35, 0);
+    const viewH = Math.max(height * MAX / .72, (BOX.w * MAX / .7) / (w / h));
+    // phone: feet sit 15% above the bottom of the dark stage.
+    // tall stage (desktop): the width is the limit, so centre candle and flame instead,
+    // and let the canvas bleed past the stage so a somersault is not cut off.
+    const tall = viewH > height * MAX / .72 * 1.05;
+    const centre = tall ? height * .62 : viewH * .35;
+    const bx = tall ? 48 : 0, by = tall ? 96 : 0, cw = w + 2 * bx, ch = h + 2 * by;
+    Object.assign(renderer.domElement.style, { left: `${-bx}px`, top: `${-by}px`, width: `${cw}px`, height: `${ch}px` });
+    renderer.setSize(cw, ch, false);
+    camera.aspect = cw / ch;
+    camera.position.set(0, centre, viewH * ch / h / 2 / Math.tan(15 * Math.PI / 180));
+    camera.lookAt(0, centre, 0);
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(container);
@@ -205,7 +218,7 @@ export async function createPreview(container) {
     const sway = reduceMotion ? 0 : Math.sin(t * .7) * .5;
     candle.spin.rotation.y = candle.yaw + sway + turn;
     candle.spin.rotation.x = reduceMotion ? 0 : Math.sin(t * .45) * .06;
-    candle.roll.rotation.z = -roll * Math.PI / 180;
+    setRoll(candle, -roll * Math.PI / 180, height);
     candle.roll.scale.set(sx, sy, 1);
     candle.root.position.y = -lift / 147 * height * .45;
     candle.flicker(t);
@@ -247,21 +260,28 @@ export async function createParade(container) {
   const camera = new THREE.PerspectiveCamera(30, 1, 10, 20000);
   const items = new Map();       // id -> candle object
   let list = [], index = 0;      // candles in order, and which one is in the middle
-  let W = 0, H = 0, base = 1, side = 1;
+  let W = 0, H = 0, head = 0, base = 1, side = 1;
   let anim = null;
 
   function resize() {
     W = container.clientWidth; H = container.clientHeight;
     if (!W || !H) return;
-    renderer.setSize(W, H, false);
-    camera.aspect = W / H;
+    // the canvas reaches up over the title, so a jump is not cut off at the edge
+    head = Math.max(0, Math.round(container.getBoundingClientRect().top + scrollY));
+    const full = H + head, canvas = renderer.domElement;
+    canvas.style.top = `${-head}px`;
+    canvas.style.height = `${full}px`;
+    renderer.setSize(W, full, false);
+    camera.aspect = W / full;
     // world units = CSS pixels on the z=0 plane; feet sit 12% above the bottom
-    camera.position.set(0, H * .38, H / 2 / Math.tan(15 * Math.PI / 180));
-    camera.lookAt(0, H * .38, 0);
+    const centre = full / 2 - H * .12;
+    camera.position.set(0, centre, full / 2 / Math.tan(15 * Math.PI / 180));
+    camera.lookAt(0, centre, 0);
     camera.updateProjectionMatrix();
-    const centreH = Math.min(H * .6, W * .42 * LAMB_H / BOX.w);   // height of a full-size middle lamb
+    // height of a full-size middle lamb; wide screens leave more air for the jump
+    const centreH = Math.min(H * (W > H * 1.6 ? .54 : .6), W * .42 * LAMB_H / BOX.w);
     base = centreH / LAMB_H / candleScale(1) * 1.15;
-    side = Math.max(centreH * .95, W * .3);
+    side = Math.max(centreH * .95, Math.min(W * .3, centreH * 1.4));
     layout();
   }
 
@@ -273,6 +293,12 @@ export async function createParade(container) {
     const x = o === 0 ? 0 : -Math.sign(o) * (side + (a - 1) * side * .72);
     const alpha = o === 0 ? 1 : (a <= n ? .5 * Math.pow(.75, a - 1) : 0);
     return { x, s, alpha };
+  }
+
+  /** How much of the full jump height fits under the top of the page (1 = all of it). */
+  function jumpRoom(s) {
+    const top = LAMB_H * s * 1.35, highest = 155 / 147 * LAMB_H * s;
+    return Math.min(1, Math.max(.3, (H * .88 + head - top) / highest));
   }
 
   function itemFor(c) {
@@ -294,19 +320,20 @@ export async function createParade(container) {
     list.forEach((c, i) => {
       if (!inWindow(i, index)) return;
       const item = itemFor(c); keep.add(c.id);
-      item.roll.rotation.z = 0; item.roll.scale.set(1, 1, 1);
+      setRoll(item, 0, LAMB_H); item.roll.scale.set(1, 1, 1);
       place(item, slot(i - index, c));
     });
     for (const [id, item] of items) if (!keep.has(id)) { scene.remove(item.root); item.dispose(); items.delete(id); }
   }
 
+  addEventListener('resize', resize);          // the space above can change on its own
   new ResizeObserver(resize).observe(container);
   resize();
 
   // drag the candle under the finger (or the middle one) to turn it
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const isDragging = dragToTurn(container, e => {
-    const r = container.getBoundingClientRect();
+    const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const meshes = [...items.values()].filter(it => it.root.visible).map(it => it.mesh);
@@ -337,11 +364,11 @@ export async function createParade(container) {
         const j = sampleJump(m.mood, p);
         place(item, {
           x: from.x + (to.x - from.x) * j.progress,
-          y: -j.lift / 147 * LAMB_H * from.s,
+          y: -j.lift / 147 * LAMB_H * from.s * m.room,
           s: from.s + (to.s - from.s) * j.progress,
           alpha: from.alpha + (to.alpha - from.alpha) * j.progress,
         });
-        item.roll.rotation.z = j.roll * m.sign * Math.PI / 180;
+        setRoll(item, -j.roll * m.sign * Math.PI / 180, LAMB_H);   // nose up at take-off
         item.roll.scale.set(j.sx, j.sy, 1);
         item.turn = j.turn * m.sign;
       } else {
@@ -355,7 +382,7 @@ export async function createParade(container) {
       }
     }
     if (p >= 1) {
-      anim.moves.forEach(m => { m.item.turn = 0; m.item.roll.rotation.z = 0; m.item.roll.scale.set(1, 1, 1); });
+      anim.moves.forEach(m => { m.item.turn = 0; setRoll(m.item, 0, LAMB_H); m.item.roll.scale.set(1, 1, 1); });
       const done = anim.resolve; anim = null; layout(); done();
     }
   }
@@ -376,6 +403,7 @@ export async function createParade(container) {
         moves.push({
           item, jumper, mood: c.mood, sign: dir > 0 ? 1 : -1,
           from: slot(i - index, c), to: slot(i - target, c),
+          room: jumper ? jumpRoom(slot(i - index, c).s) : 1,
         });
       });
       index = target;

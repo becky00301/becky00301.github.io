@@ -19,8 +19,8 @@
   <meta name="twitter:image" content="https://becky00301.github.io/redsheep/og.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/main.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <script type="module" src="js/main.js?v=7"></script>
 </head>
 <body data-screen="envelope">
   <div class="backdrop" aria-hidden="true">
@@ -74,8 +74,10 @@
           <div class="fold-half fold-half--top">
             <div class="fold-face fold-face--front"></div>
             <div class="fold-face fold-face--back">
-              <img class="fold-face__lamb" src="assets/lamb-red.webp" alt="">
-              <img class="fold-face__flame flicker" src="assets/flame-small.webp" alt="">
+              <div class="fold-face__art">
+                <img class="fold-face__lamb" src="assets/lamb-red.webp" alt="">
+                <img class="fold-face__flame flicker" src="assets/flame-small.webp" alt="">
+              </div>
             </div>
           </div>
         </div>
@@ -141,60 +143,63 @@
 
       <div class="builder__panel">
         <form class="form" id="form-design" novalidate>
-          <div class="field">
-            <label class="field__label" for="in-len" data-i18n="len">양초 크기</label>
-            <input class="range" id="in-len" name="len" type="range" min="0" max="1" step="0.01">
-          </div>
-
-          <fieldset class="field">
-            <legend class="field__label" data-i18n="col">패턴 색상</legend>
-            <div class="swatches" id="colors"></div>
-            <label class="hex">
-              <span>HEX</span>
-              <input id="in-hex" type="text" inputmode="text" maxlength="7" autocomplete="off" spellcheck="false" aria-label="HEX">
-            </label>
-          </fieldset>
-
-          <fieldset class="field">
-            <legend class="field__label" data-i18n="pat">양초 패턴</legend>
-            <div class="swatches" id="patterns"></div>
-          </fieldset>
-
-          <div class="field">
-            <label class="field__label" for="in-size" data-i18n="size">패턴 크기</label>
-            <input class="range" id="in-size" name="size" type="range" min="0" max="1" step="0.01">
-          </div>
-
-          <fieldset class="field">
-            <legend class="field__label" data-i18n="pos">패턴 위치</legend>
-            <div class="field__pair">
-              <label class="range-wrap"><span class="range-wrap__axis">X</span><input class="range" id="in-px" name="px" type="range" min="0" max="1" step="0.01" aria-label="X"></label>
-              <label class="range-wrap"><span class="range-wrap__axis">Y</span><input class="range" id="in-pos" name="pos" type="range" min="0" max="1" step="0.01" aria-label="Y"></label>
+          <div class="form__fields">
+            <div class="field">
+              <label class="field__label" for="in-len" data-i18n="len">양초 크기</label>
+              <input class="range" id="in-len" name="len" type="range" min="0" max="1" step="0.01">
             </div>
-          </fieldset>
 
-          <fieldset class="field" id="field-lw">
-            <legend class="field__label" data-i18n="lw">선 굵기</legend>
-            <input class="range" id="in-lw" name="lw" type="range" min="0" max="1" step="0.01" data-i18n-label="lw">
-          </fieldset>
+            <div class="field field--color" role="group" aria-labelledby="label-color">
+              <span class="field__label" id="label-color" data-i18n="col">패턴 색상</span>
+              <div class="swatches" id="colors"></div>
+              <label class="hex">
+                <span>HEX</span>
+                <input id="in-hex" type="text" inputmode="text" maxlength="7" autocomplete="off" spellcheck="false" aria-label="HEX">
+              </label>
+            </div>
 
-          <fieldset class="field">
-            <legend class="field__label" data-i18n="mood">양 성격</legend>
-            <div class="chips" id="moods"></div>
-            <p class="field__hint" id="mood-hint"></p>
-          </fieldset>
+            <fieldset class="field">
+              <legend class="field__label" data-i18n="pat">양초 패턴</legend>
+              <div class="swatches" id="patterns"></div>
+            </fieldset>
 
+            <div class="field field--third">
+              <label class="field__label" for="in-size" data-i18n="size">패턴 크기</label>
+              <input class="range" id="in-size" name="size" type="range" min="0" max="1" step="0.01">
+            </div>
+
+            <fieldset class="field field--third">
+              <legend class="field__label" data-i18n="pos">패턴 위치</legend>
+              <div class="field__pair">
+                <label class="range-wrap"><span class="range-wrap__axis">X</span><input class="range" id="in-px" name="px" type="range" min="0" max="1" step="0.01" aria-label="X"></label>
+                <label class="range-wrap"><span class="range-wrap__axis">Y</span><input class="range" id="in-pos" name="pos" type="range" min="0" max="1" step="0.01" aria-label="Y"></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field field--third" id="field-lw">
+              <legend class="field__label" data-i18n="lw">선 굵기</legend>
+              <input class="range" id="in-lw" name="lw" type="range" min="0" max="1" step="0.01" data-i18n-label="lw">
+            </fieldset>
+
+            <div class="field field--mood" role="radiogroup" aria-labelledby="label-mood">
+              <span class="field__label" id="label-mood" data-i18n="mood">양 성격</span>
+              <div class="chips" id="moods"></div>
+              <p class="field__hint" id="mood-hint"></p>
+            </div>
+          </div>
           <button class="btn btn--primary" id="btn-next-step" type="submit" data-i18n="next">다음</button>
         </form>
 
         <form class="form" id="form-wish" novalidate hidden>
-          <div class="field">
-            <label class="field__label" for="in-name" data-i18n="nick">닉네임</label>
-            <input class="input" id="in-name" name="name" maxlength="16" autocomplete="nickname" data-i18n-placeholder="ph">
-          </div>
-          <div class="field">
-            <label class="field__label" for="in-wish" data-i18n="wish">2027 기원글</label>
-            <textarea class="input input--area" id="in-wish" name="wish" maxlength="200" required data-i18n-placeholder="ph"></textarea>
+          <div class="form__fields">
+            <div class="field">
+              <label class="field__label" for="in-name" data-i18n="nick">닉네임</label>
+              <input class="input" id="in-name" name="name" maxlength="16" autocomplete="nickname" data-i18n-placeholder="ph">
+            </div>
+            <div class="field">
+              <label class="field__label" for="in-wish" data-i18n="wish">2027 기원글</label>
+              <textarea class="input input--area" id="in-wish" name="wish" maxlength="200" required data-i18n-placeholder="ph"></textarea>
+            </div>
           </div>
           <p class="field__error" id="save-error" role="alert" hidden></p>
           <button class="btn btn--primary" id="btn-light" type="submit" disabled>

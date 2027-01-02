@@ -13,6 +13,8 @@ import { SAMPLES } from './samples.js';
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Builder is side by side (same query as in style.css). */
+const WIDE = matchMedia('(min-width: 880px), (min-width: 640px) and (max-height: 560px)');
 
 // Timed steps of the opening. Skip resolves every pending step at once.
 let skipping = false;
@@ -292,7 +294,7 @@ const builder = (() => {
   // typing on a phone: smaller preview while a text field has focus
   const isText = el => el?.matches?.('input:not([type="range"]):not([type="radio"]), textarea');
   screen.addEventListener('focusin', e => {
-    if (!isText(e.target) || matchMedia('(min-width: 880px)').matches) return;
+    if (!isText(e.target) || WIDE.matches) return;
     screen.classList.add('is-typing');
     setTimeout(() => e.target.scrollIntoView({ block: 'nearest' }), 300);
   });
